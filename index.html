@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <meta name="theme-color" content="#10161b">
+  <meta name="description" content="A first-person reactor survival game. Keep Station 07 online.">
+  <title>Core Panic — Station 07</title>
+</head>
+<body>
+  <div id="app">
+    <main id="menu" class="menu">
+      <header class="topbar">
+        <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i></span><span>CORE<span class="brand-gap">PANIC</span></span></div>
+        <span class="build-tag">STAGE 01</span>
+        <button class="settings-button" id="settings" type="button"><span aria-hidden="true">⚙</span> SETTINGS</button>
+      </header>
+
+      <section class="hero" aria-labelledby="title">
+        <div id="hero-view" class="hero-view" aria-hidden="true"></div>
+        <div class="view-grid" aria-hidden="true"></div>
+        <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+        <div class="feed"><span></span> LIVE REACTOR FEED <b>07</b></div>
+        <div class="hero-copy">
+          <div class="station-label"><span></span> STATION 07 <i></i> REACTOR OPERATIONS</div>
+          <h1 id="title">CORE<span>PANIC</span></h1>
+          <p>Keep the reactor alive until the clock hits zero. It has one job. So do you.</p>
+          <div class="menu-actions">
+            <button class="primary" id="start" type="button" disabled><span class="play-icon" aria-hidden="true"></span> START ROUND <span class="action-arrow" aria-hidden="true">↗</span></button>
+            <button class="secondary" id="briefing" type="button">HOW TO PLAY</button>
+          </div>
+        </div>
+        <div class="feed-status">
+          <div class="feed-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div><div class="feed-caption">REACTOR STATUS</div><strong>● NOMINAL</strong></div>
+        </div>
+      </section>
+
+      <section class="quick-controls" aria-label="Quick controls">
+        <div class="control-card">
+          <div class="key-cluster"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
+          <div><strong>MOVE</strong><small>Shift to sprint</small></div>
+        </div>
+        <div class="control-card">
+          <div class="mouse-icon" aria-hidden="true"></div>
+          <div><strong>LOOK</strong><small>Mouse or arrow keys</small></div>
+        </div>
+        <div class="control-card">
+          <kbd class="single-key">E</kbd>
+          <div><strong>INTERACT</strong><small>Use a nearby console</small></div>
+        </div>
+      </section>
+
+      <footer class="menu-footer"><span><i></i> STATION 07 SYSTEMS ONLINE</span><span>SOLO OPERATION <b>/</b> v0.1.0</span></footer>
+    </main>
+
+    <section id="game" class="game" aria-label="Reactor station" hidden>
+      <div id="station-view" class="station-view"></div>
+      <div class="screen-shade" aria-hidden="true"></div>
+      <div class="incident-tint" aria-hidden="true"></div>
+      <div class="hud-timer"><span>ROUND TIME</span><strong id="time">05:30</strong><div id="phase" data-phase="stable"><i></i> STABLE</div></div>
+      <div class="telemetry">
+        <div class="hud-eyebrow"><span class="tiny-mark"></span> CORE TELEMETRY</div>
+        <div id="bars" class="gauges"></div>
+      </div>
+      <div class="map-panel">
+        <div class="map-title"><strong>STATION MAP</strong><span>G / 01</span></div>
+        <canvas id="map" width="480" height="432" aria-label="Station map with player and fault location"></canvas>
+        <div id="location" class="location">CONTROL</div>
+      </div>
+      <div id="incident" class="incident" role="status" hidden>
+        <span class="incident-glyph" aria-hidden="true">!</span>
+        <div><strong id="incident-title"></strong><span id="incident-line"></span></div>
+        <div id="emergency" class="emergency" hidden><span>MELTDOWN IN</span><b id="emergency-time"></b></div>
+      </div>
+      <div class="crosshair" aria-hidden="true"><i></i><b></b></div>
+      <div id="waypoint" class="waypoint" hidden><span id="bearing">↑</span><strong>COOLING</strong><span id="distance"></span></div>
+      <div id="interact" class="interact" hidden><kbd>E</kbd><span></span></div>
+      <div id="toast" class="toast" role="status" hidden></div>
+      <button id="pause" class="pause-button" type="button" aria-label="Pause"><kbd>ESC</kbd><span>PAUSE</span></button>
+      <div class="round-label"><i></i> STATION 07 <b>/</b> GROUND LEVEL</div>
+      <div id="touch-controls" class="touch-controls">
+        <div class="dpad">
+          <button type="button" data-move="KeyW" aria-label="Move forward">↑</button>
+          <button type="button" data-move="KeyA" aria-label="Move left">←</button>
+          <button type="button" data-move="KeyS" aria-label="Move backward">↓</button>
+          <button type="button" data-move="KeyD" aria-label="Move right">→</button>
+        </div>
+        <button type="button" id="touch-interact" aria-label="Interact">E</button>
+      </div>
+    </section>
+
+    <div id="modal" class="modal" hidden>
+      <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+        <div class="modal-header"><span id="dialog-kicker" class="station-label"></span><button id="close-dialog" class="close-dialog" type="button" aria-label="Close dialog">×</button></div>
+        <h2 id="dialog-title"></h2>
+        <div id="dialog-content"></div>
+      </section>
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
