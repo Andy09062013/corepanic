@@ -25,6 +25,7 @@ function readSettings() {
     duration: durations.includes(saved.duration) ? saved.duration : DEFAULT_DURATION,
     alarm: validVolume(saved.alarm, .48),
     effects: validVolume(saved.effects, .62),
+    mobileControls: typeof saved.mobileControls === 'boolean' ? saved.mobileControls : matchMedia('(any-pointer: coarse)').matches,
     reduced: typeof saved.reduced === 'boolean' ? saved.reduced : motion.matches,
   }
 }
@@ -47,6 +48,22 @@ const heroView = $('hero-view')
 const map = $('map')
 const mapContext = map.getContext('2d')
 const keyboard = new Set()
+const stick = $('thumbstick')
+const stickInput = { id: null, x: 0, z: 0 }
+
+function resetStick() {
+  const id = stickInput.id
+  stickInput.id = null
+  stickInput.x = stickInput.z = 0
+  stick.style.removeProperty('--stick-x')
+  stick.style.removeProperty('--stick-y')
+  if (id !== null && stick.hasPointerCapture(id)) stick.releasePointerCapture(id)
+}
+
+function syncTouchControls() {
+  $('touch-controls').hidden = !settings.mobileControls
+  if (!settings.mobileControls) resetStick()
+}
 const movement = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'ShiftRight', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'])
 const directions = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖']
 const sound = new ReactorSound()
@@ -250,7 +267,7 @@ function resize() {
 }
 
 function attemptLock() {
-  if (!playing || dialog || matchMedia('(pointer: coarse)').matches) return
+  if (!playing || dialog || settings.mobileControls || matchMedia('(pointer: coarse)').matches) return
   const canvas = renderer.domElement
   if (document.pointerLockElement || !canvas.requestPointerLock) return
   try { canvas.requestPointerLock()?.catch(() => {}) } catch { /* Drag and keyboard aiming remain available. */ }
@@ -265,6 +282,7 @@ function openDialog(id, kicker, title, html, dismissible = true) {
   if (!dialog) priorFocus = document.activeElement
   dialog = id
   keyboard.clear()
+  resetStick()
   drag = null
   unlock()
   menu.inert = true
@@ -306,6 +324,7 @@ function startRound() {
   menu.hidden = true
   game.hidden = false
   stationView.append(renderer.domElement)
+  syncTouchControls()
   closeDialog()
   resize()
   updateHUD()
@@ -346,6 +365,7 @@ function showSettings() {
     </select></label>
     <label class="field" for="effects"><span>Effects volume</span><span><input id="effects" type="range" min="0" max="100"><output id="effects-value"></output></span></label>
     <label class="field" for="alarm"><span>Alarm volume</span><span><input id="alarm" type="range" min="0" max="100"><output id="alarm-value"></output></span></label>
+    <label class="field" for="mobile-controls"><span>Mobile controls</span><input id="mobile-controls" type="checkbox"></label>
     <label class="field" for="reduced"><span>Reduced flashing</span><input id="reduced" type="checkbox"></label>
     ${playing ? '<p>Round length applies on the next start or restart.</p>' : ''}
     <div class="modal-actions">${action('done', 'DONE', 'primary')}</div>`)
@@ -366,6 +386,12 @@ function showSettings() {
       saveSettings()
     }
   }
+  $('mobile-controls').checked = settings.mobileControls
+  $('mobile-controls').onchange = event => {
+    settings.mobileControls = event.target.checked
+    syncTouchControls()
+    saveSettings()
+  }
   $('reduced').checked = settings.reduced
   $('reduced').onchange = event => {
     settings.reduced = event.target.checked
@@ -381,7 +407,7 @@ function showBriefing() {
       <li>When the board reports <strong>COOLING OFFLINE</strong>, follow the arrow and map to Cooling. Face the pump console and press <kbd>E</kbd>.</li>
       <li>Match the three breaker positions shown on the panel and press <strong>Reset pump</strong>. Restore it before the emergency clock runs out.</li>
     </ol>
-    <p>Move with <kbd>W A S D</kbd> and sprint with <kbd>Shift</kbd>. Look with the mouse, drag, or use the arrow keys. <kbd>Esc</kbd> pauses. On touch, use the on-screen arrows and drag to look.</p>
+    <p>Move with <kbd>W A S D</kbd> and sprint with <kbd>Shift</kbd>. Look with the mouse, drag, or use the arrow keys. <kbd>Esc</kbd> pauses. On touch, use the left thumbstick to move, drag the right side to look, and tap <strong>Use</strong> to interact.</p>
     <div class="modal-actions">${action('close-brief', 'GOT IT', 'primary')}</div>`)
   $('close-brief').onclick = () => closeDialog(false)
 }
@@ -522,7 +548,7 @@ window.addEventListener('keydown', event => {
 })
 
 window.addEventListener('keyup', event => keyboard.delete(event.code))
-window.addEventListener('blur', () => { keyboard.clear(); drag = null })
+window.addEventListener('blur', () => { keyboard.clear(); resetStick(); drag = null })
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     keyboard.clear()
@@ -541,7 +567,8 @@ document.addEventListener('mousemove', event => {
   if (playing && !dialog && document.pointerLockElement === renderer?.domElement) aimBy(event.movementX * .00225, event.movementY * .00225)
 })
 stationView.addEventListener('pointerdown', event => {
-  if (!playing || dialog || document.pointerLockElement || event.button !== 0) return
+  if (!playing || dialog || drag || document.pointerLockElement || event.button !== 0 ||
+      (settings.mobileControls && event.pointerType === 'touch' && event.clientX < game.clientWidth / 2)) return
   drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false }
   stationView.setPointerCapture(event.pointerId)
 })
@@ -555,22 +582,42 @@ stationView.addEventListener('pointermove', event => {
   drag.y = event.clientY
 })
 stationView.addEventListener('pointerup', event => {
-  if (drag && !drag.moved && event.pointerType === 'mouse') attemptLock()
+  if (drag?.id !== event.pointerId) return
+  if (!drag.moved && event.pointerType === 'mouse') attemptLock()
   drag = null
 })
-stationView.addEventListener('pointercancel', () => { drag = null })
-for (const button of document.querySelectorAll('[data-move]')) {
-  const code = button.dataset.move
-  button.addEventListener('pointerdown', event => {
-    event.preventDefault()
-    button.setPointerCapture(event.pointerId)
-    keyboard.add(code)
-    sound.wake()
+for (const type of ['pointercancel', 'lostpointercapture']) {
+  stationView.addEventListener(type, event => {
+    if (drag?.id === event.pointerId) drag = null
   })
-  const release = () => keyboard.delete(code)
-  button.addEventListener('pointerup', release)
-  button.addEventListener('pointercancel', release)
-  button.addEventListener('lostpointercapture', release)
+}
+function updateStick(event) {
+  if (event.pointerId !== stickInput.id) return
+  const bounds = stick.getBoundingClientRect()
+  const radius = bounds.width * .32
+  const dx = event.clientX - bounds.left - bounds.width / 2
+  const dz = event.clientY - bounds.top - bounds.height / 2
+  const distance = Math.hypot(dx, dz)
+  const limit = Math.max(radius, distance)
+  const strength = Math.max(0, (Math.min(1, distance / radius) - .12) / .88)
+  stickInput.x = distance ? dx / distance * strength : 0
+  stickInput.z = distance ? dz / distance * strength : 0
+  stick.style.setProperty('--stick-x', dx / limit * radius + 'px')
+  stick.style.setProperty('--stick-y', dz / limit * radius + 'px')
+}
+
+stick.addEventListener('pointerdown', event => {
+  if (dialog || !settings.mobileControls || stickInput.id !== null || event.button !== 0) return
+  event.preventDefault()
+  stickInput.id = event.pointerId
+  stick.setPointerCapture(event.pointerId)
+  updateStick(event)
+})
+stick.addEventListener('pointermove', updateStick)
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  stick.addEventListener(type, event => {
+    if (event.pointerId === stickInput.id) resetStick()
+  })
 }
 $('touch-interact').onclick = interact
 $('start').onclick = startRound
@@ -606,7 +653,7 @@ function frame(now) {
     for (let left = motionDelta; left > .000001; left -= .025) {
       const step = Math.min(left, .025)
       keyboardAim(step)
-      moved += movePlayer(player, keyboard, step, world.solids, settings.reduced)
+      moved += movePlayer(player, keyboard, step, world.solids, settings.reduced, stickInput)
     }
     if (moved && player.stride >= stepAt) {
       sound.cue('step')

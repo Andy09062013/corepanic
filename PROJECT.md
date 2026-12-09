@@ -22,11 +22,13 @@ Open `http://localhost:3000/` on the machine running the server. For production,
 | Mouse, drag, or arrow keys | Look |
 | E | Interact with the console or object in view |
 | Esc or Pause | Pause, restart, or return to the main menu |
-| Touch | Direction buttons to move, drag to look, E to interact |
+| Touch | Left thumbstick to move, drag the right side to look, tap Use to interact |
 
 Use the wall map and status board in Control to get oriented. The first automatic power dip comes shortly after the start. At the Control status board, **Run fault drill** trips the pump on demand.
 
 Follow the alert arrow and minimap to Cooling. Face the pump console, press E, match the target positions for breakers A, B, and C, then select **Reset pump**. Heat and pressure fall after the pump returns. A critical reactor gives you 20 seconds to finish. The round and emergency clocks keep running in the breaker panel. The crew wins at 0:00. A prior meltdown ends the round immediately.
+
+Mobile controls default to on for touch devices and can be switched off or on in Settings.
 
 ## Checks
 

@@ -80,14 +80,9 @@
       <div id="toast" class="toast" role="status" hidden></div>
       <button id="pause" class="pause-button" type="button" aria-label="Pause"><kbd>ESC</kbd><span>PAUSE</span></button>
       <div class="round-label"><i></i> STATION 07 <b>/</b> GROUND LEVEL</div>
-      <div id="touch-controls" class="touch-controls">
-        <div class="dpad">
-          <button type="button" data-move="KeyW" aria-label="Move forward">↑</button>
-          <button type="button" data-move="KeyA" aria-label="Move left">←</button>
-          <button type="button" data-move="KeyS" aria-label="Move backward">↓</button>
-          <button type="button" data-move="KeyD" aria-label="Move right">→</button>
-        </div>
-        <button type="button" id="touch-interact" aria-label="Interact">E</button>
+      <div id="touch-controls" class="touch-controls" hidden>
+        <div id="thumbstick" class="thumbstick" role="group" aria-label="Movement thumbstick"><span></span></div>
+        <button type="button" id="touch-interact" aria-label="Interact">USE</button>
       </div>
     </section>
 

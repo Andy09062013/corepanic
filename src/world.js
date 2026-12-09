@@ -717,14 +717,14 @@ export function walk(player, dx, dz, solids) {
   return Math.hypot(player.x - startX, player.z - startZ)
 }
 
-export function movePlayer(player, keys, dt, solids, reduced) {
-  const mx = Number(keys.has('KeyD')) - Number(keys.has('KeyA'))
-  const mz = Number(keys.has('KeyS')) - Number(keys.has('KeyW'))
+export function movePlayer(player, keys, dt, solids, reduced, stick) {
+  const mx = stick.x + Number(keys.has('KeyD')) - Number(keys.has('KeyA'))
+  const mz = stick.z + Number(keys.has('KeyS')) - Number(keys.has('KeyW'))
   const run = keys.has('ShiftLeft') || keys.has('ShiftRight')
   const distance = Math.hypot(mx, mz)
   let moved = 0
   if (distance) {
-    const scale = (run ? 8.65 : 5.7) * dt / distance
+    const scale = (run ? 8.65 : 5.7) * dt / Math.max(1, distance)
     const sin = Math.sin(player.yaw)
     const cos = Math.cos(player.yaw)
     moved = walk(player, (mx * cos + mz * sin) * scale, (mz * cos - mx * sin) * scale, solids)

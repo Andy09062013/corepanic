@@ -226,10 +226,20 @@ kbd { font-family: var(--mono); }
 }
 @media (pointer: coarse) {
   .quick-controls { display: none; }
-  .touch-controls { position: absolute; display: flex; pointer-events: none; align-items: end; justify-content: space-between; left: 12px; bottom: 43px; right: 12px; }
-  .touch-controls button { pointer-events: auto; background: #12202bd9; color: var(--paper); border: 1px solid #8c9b9b; width: 42px; height: 42px; font: 600 18px var(--mono); touch-action: none; }
-  .dpad { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; }
-  .dpad button:first-child { grid-column: 2; }
-  .dpad button:nth-child(2) { grid-column: 1; }
-  .interact { bottom: 25%; }
 }
+.touch-controls {
+  position: absolute; display: flex; pointer-events: none; align-items: end; justify-content: space-between;
+  left: max(20px, env(safe-area-inset-left)); right: max(20px, env(safe-area-inset-right));
+  bottom: max(60px, calc(env(safe-area-inset-bottom) + 46px));
+}
+.thumbstick, #touch-interact {
+  pointer-events: auto; touch-action: none; border: 1px solid #bccaceaa;
+  background: #12202bb3; border-radius: 50%; display: grid; place-items: center;
+}
+.thumbstick { width: 112px; height: 112px; }
+.thumbstick span {
+  width: 48px; height: 48px; border: 1px solid #e2ebe6; border-radius: 50%; background: #c1d3d79c;
+  transform: translate(var(--stick-x, 0px), var(--stick-y, 0px)); pointer-events: none;
+}
+#touch-interact { width: 62px; height: 62px; color: var(--paper); font: 600 14px var(--mono); }
+.game:has(.touch-controls:not([hidden])) .interact { bottom: max(185px, 25%); }
